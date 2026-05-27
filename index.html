@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Sentiment Analyzer | UMG Guastatoya</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gentle-ai@1.0.0/dist/gentle.min.js"></script>
+</head>
+<body class="bg-[#0b0f19] text-slate-200 font-sans min-h-screen flex flex-col justify-between p-6">
+
+    <header class="flex justify-between items-center border-b border-slate-800 pb-4 mb-6">
+        <div>
+            <h1 class="text-xs tracking-widest text-blue-400 font-bold uppercase">UMG Guastatoya</h1>
+            <p class="text-2xl font-extrabold tracking-tight text-white flex items-center gap-2">
+                AI Sentiment Analyzer <span class="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded border border-slate-700">SENTIMENTAL CORE v1.4.0</span>
+            </p>
+            <p class="text-xs text-slate-400 mt-1">Laboratorio de Redes Neuronales - Ing. Richard Ortiz</p>
+        </div>
+        <div class="text-xs text-slate-500 font-mono">Analysis Terminal // History</div>
+    </header>
+
+    <main class="grid grid-cols-1 md:grid-cols-3 gap-6 flex-grow">
+        
+        <div class="space-y-6">
+            <div class="bg-[#111625] p-5 rounded-lg border border-slate-800/80">
+                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">Model Status Indicators</h3>
+                <div class="space-y-3 font-mono text-xs">
+                    <div class="flex justify-between items-center bg-[#161c2e] p-2 rounded">
+                        <span class="text-slate-300">⚙️ CORE_NEURAL_v4</span>
+                        <span id="status-core" class="text-yellow-400 animate-pulse">TRAINING...</span>
+                    </div>
+                    <div class="flex justify-between items-center bg-[#161c2e] p-2 rounded">
+                        <span class="text-slate-300">🔄 SYNC_DATA_FEED</span>
+                        <span class="text-emerald-400">READY</span>
+                    </div>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-800">
+                    <div class="flex justify-between text-xs mb-1">
+                        <span class="text-slate-400">MODEL ACCURACY</span>
+                        <span id="accuracy-val" class="text-blue-400 font-bold">0.0%</span>
+                    </div>
+                    <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                        <div id="accuracy-bar" class="bg-blue-500 h-full w-0 transition-all duration-500"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-[#111625] p-5 rounded-lg border border-slate-800/80 flex flex-col h-60">
+                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">System Activity</h3>
+                <div id="log-terminal" class="bg-black/40 p-3 rounded font-mono text-[11px] text-emerald-400/90 space-y-1 overflow-y-auto flex-grow">
+                    <div>[22:15:01] Tokenizer inicializado.</div>
+                    <div>[22:15:03] Cargando dataset de ingeniería...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="md:col-span-2 space-y-6">
+            <div class="bg-[#111625] p-5 rounded-lg border border-slate-800/80 relative">
+                <div class="absolute top-3 right-4 font-mono text-[10px] text-slate-500">FRAGMENT_ID: 0x88X9-AF</div>
+                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Input Terminal: Analysis Payload</h3>
+                
+                <textarea id="payload-input" disabled
+                    class="w-full h-44 bg-[#070a13] border border-slate-800 rounded p-4 text-sm text-slate-200 placeholder-slate-600 focus:outline-none focus:border-blue-500 font-mono resize-none"
+                    placeholder="Esperando que el modelo termine de entrenar antes de permitir ingresos..."></textarea>
+                
+                <div class="flex justify-between items-center mt-3">
+                    <div class="flex gap-4 font-mono text-[11px] text-slate-500">
+                        <div>WORD COUNT: <span id="word-count" class="text-blue-400">000</span></div>
+                        <div>LANG DETECT: <span class="text-slate-300">ES-GT</span></div>
+                    </div>
+                    <button id="btn-analyze" disabled
+                        class="bg-blue-600 hover:bg-blue-500 disabled:bg-slate-800 disabled:text-slate-600 text-white font-bold text-xs px-6 py-2.5 rounded transition-all flex items-center gap-2 cursor-pointer disabled:cursor-not-allowed">
+                        Analizar Sentimiento 🚀
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="bg-[#111625] p-5 rounded-lg border border-slate-800/80 flex items-center gap-4">
+                    <div id="sentiment-icon" class="text-3xl p-3 bg-slate-800 rounded-lg">🤖</div>
+                    <div>
+                        <h4 class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Sentiment Prediction</h4>
+                        <p id="sentiment-result" class="text-xl font-bold text-slate-300">Awaiting Training</p>
+                    </div>
+                </div>
+
+                <div class="bg-[#111625] p-5 rounded-lg border border-slate-800/80">
+                    <div class="flex justify-between text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2">
+                        <span>Model Confidence</span>
+                        <span id="confidence-percentage">0%</span>
+                    </div>
+                    <div id="gauge-container" class="flex gap-1 h-6 items-center">
+                        </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="mt-6 pt-3 border-t border-slate-900 flex justify-between items-center text-[10px] font-mono text-slate-600">
+        <div class="flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> LIVE TELEMETRY
+        </div>
+        <div>CPU LOAD: <span class="text-slate-400">12.4%</span></div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
